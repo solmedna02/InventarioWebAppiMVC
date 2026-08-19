@@ -18,11 +18,11 @@ namespace ProductoWebAppi.Data
 
             var sql = @"
             IF NOT EXISTS (
-                SELECT 1 FROM Usuario WHERE Email = @Email
+                SELECT 1 FROM Usuarios WHERE Email = @Email
             )
             BEGIN
-                INSERT INTO Usuario (Nombre, Email, Password, Rol)
-                VALUES (@Nombre, @Email, @Password, @Rol)
+                INSERT INTO Usuarios (Nombre, Email, PasswordHash, Rol)
+                VALUES (@Nombre, @Email, @PasswordHash, @Rol)
             END";
 
             using var command = new SqlCommand(sql, connection);
@@ -30,7 +30,7 @@ namespace ProductoWebAppi.Data
             command.Parameters.AddWithValue("@Nombre", "Admin");
             command.Parameters.AddWithValue("@Email", "admin@gmail.com");
             command.Parameters.AddWithValue(
-                "@Password",
+                "@PasswordHash",
                 BCrypt.Net.BCrypt.HashPassword("Admin123.")
             );
             command.Parameters.AddWithValue("@Rol", "Admin");

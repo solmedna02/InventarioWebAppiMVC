@@ -33,9 +33,9 @@ namespace ProductoWebAppi.Services
             SELECT Id,
                    Nombre,
                    Email,
-                   Password,
+                   PasswordHash,
                    Rol
-            FROM Usuario
+            FROM Usuarios
             WHERE Email = @Email
         ";
 
@@ -60,8 +60,8 @@ namespace ProductoWebAppi.Services
                 Email = reader.GetString(
                     reader.GetOrdinal("Email")),
 
-                Password = reader.GetString(
-                    reader.GetOrdinal("Password")),
+                PasswordHash = reader.GetString(
+                    reader.GetOrdinal("PasswordHash")),
 
                 Rol = reader.GetString(
                     reader.GetOrdinal("Rol"))
@@ -78,7 +78,7 @@ namespace ProductoWebAppi.Services
                 throw new Exception(
                     "El correo ya está registrado");
 
-            string password =
+            string passwordHash =
                 BCrypt.Net.BCrypt.HashPassword(dto.Password);
 
             using var connection =
@@ -87,18 +87,18 @@ namespace ProductoWebAppi.Services
             await connection.OpenAsync();
 
             var sql = @"
-            INSERT INTO Usuario
+            INSERT INTO Usuarios
             (
                 Nombre,
                 Email,
-                Password,
+                PasswordHash,
                 Rol
             )
             VALUES
             (
                 @Nombre,
                 @Email,
-                @Password,
+                @PasswordHash,
                 @Rol
             )
         ";
@@ -117,8 +117,8 @@ namespace ProductoWebAppi.Services
             );
 
             command.Parameters.AddWithValue(
-                "@Password",
-                password
+                "@PasswordHash",
+                passwordHash
             );
 
             command.Parameters.AddWithValue(
@@ -145,7 +145,7 @@ namespace ProductoWebAppi.Services
             bool passwordCorrecto =
                 BCrypt.Net.BCrypt.Verify(
                     dto.Password,
-                    usuario.Password
+                    usuario.PasswordHash
                 );
 
             if (!passwordCorrecto)
